@@ -1,6 +1,6 @@
 # Worldwide Weather Capstone
 
-This project uses Python and Selenium to collect a snapshot of current conditions from [Time and Date’s Weather Around the World](https://www.timeanddate.com/weather/). The scraper reads the default **Worldwide / Most Popular** table and saves one row per city to a CSV. Later stages will load the data into SQLite, support command-line queries, and visualize it in Streamlit.
+This project uses Python and Selenium to collect a snapshot of current conditions from [Time and Date’s Weather Around the World](https://www.timeanddate.com/weather/). The scraper reads the default **Worldwide / Most Popular** table and saves one row per city to a CSV. The SQLite importer stores the raw and cleaned snapshots in separate tables. Later stages will support command-line queries and visualize the data in Streamlit.
 
 ## Setup
 
@@ -39,3 +39,26 @@ python scrape_weather.py --output weather_new.csv
 | `scraped_at_utc` | UTC timestamp when the scraper read the table |
 
 The cleaning step trims extra whitespace, removes rows with missing or invalid location identifiers, and keeps one row per city weather URL. It standardizes temperature and wind units and reports malformed readings separately from unavailable readings. Both are saved as blank cells. Each CSV captures a single point in time.
+
+## Import the snapshots into SQLite
+
+Run the importer from the project folder. It uses the CSVs already in the repository, so you can try it without running Chrome.
+
+```bash
+python load_weather_db.py
+```
+
+The importer creates `weather.sqlite` with two tables.
+
+| Table | CSV | Contents |
+| --- | --- | --- |
+| `weather_raw` | `weather_raw.csv` | Original table values, including measurement units and missing-value markers |
+| `weather_clean` | `weather.csv` | Cleaned city records, with numeric Celsius and km/h measurements and SQL `NULL` for unavailable readings |
+
+Rerunning the importer replaces both tables’ rows together. To use custom paths, pass `--raw`, `--clean`, and `--db`.
+
+For example, with the SQLite shell installed, you can count cities with a temperature reading by country:
+
+```bash
+sqlite3 weather.sqlite "SELECT country, COUNT(temperature_c) AS cities_with_temperature FROM weather_clean GROUP BY country ORDER BY cities_with_temperature DESC LIMIT 5;"
+```
