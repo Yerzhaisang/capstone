@@ -62,3 +62,14 @@ For example, with the SQLite shell installed, you can count cities with a temper
 ```bash
 sqlite3 weather.sqlite "SELECT country, COUNT(temperature_c) AS cities_with_temperature FROM weather_clean GROUP BY country ORDER BY cities_with_temperature DESC LIMIT 5;"
 ```
+
+## Run the dashboard
+
+Install the project requirements, then start Streamlit from the project folder:
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+The dashboard reads `weather_clean` from `weather.sqlite`. It includes country and temperature filters, a temperature versus wind chart, average temperature by country, a summary of reported conditions, and a table of filtered city records. Missing measurements remain blank and are excluded from calculations that require them.
