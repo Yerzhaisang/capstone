@@ -73,3 +73,7 @@ streamlit run streamlit_app.py
 ```
 
 The dashboard reads `weather_clean` from `weather.sqlite`. It includes country and temperature filters, a temperature versus wind chart, average temperature by country, a summary of reported conditions, and a table of filtered city records. Missing measurements remain blank and are excluded from calculations that require them.
+
+The country selector and temperature slider filter the metrics, charts, and city table. Hover over chart marks to see additional details.
+
+![Streamlit dashboard showing the country and temperature filters, summary metrics, and three weather visualizations](dashboard_screenshot.png)
